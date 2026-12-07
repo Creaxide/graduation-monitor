@@ -72,6 +72,17 @@ function renderFigmaBadge(statusKey) {
   return `<span class="badge ${meta.cls}">${meta.label}</span>`;
 }
 
+const RISK_ID = {
+  danger: { label: "TINGGI", cls: "danger" },
+  warn: { label: "MEDIUM", cls: "warn" },
+  safe: { label: "RENDAH", cls: "safe" },
+};
+
+function renderRiskBadge(statusKey) {
+  const meta = RISK_ID[statusKey] || STATUS_ID[statusKey] || { label: "-", cls: "neutral" };
+  return `<span class="badge ${meta.cls}">${meta.label}</span>`;
+}
+
 function catStatus(row, category) {
   return row.categories.find((c) => c.category === category)?.status || "safe";
 }
@@ -225,6 +236,7 @@ function renderTable(rows, counts) {
           <td data-label="SAT">${renderFigmaBadge(catStatus(r, "sat"))}</td>
           <td data-label="Beelingua">${renderFigmaBadge(catStatus(r, "beelingua"))}</td>
           <td data-label="Sertifikasi">${renderFigmaBadge(catStatus(r, "sertifikasi"))}</td>
+          <td data-label="Estimasi Risiko">${renderRiskBadge(r.overall)}</td>
           <td class="text-right cell-action">
             <a class="btn btn-detail" href="student.html?id=${s.id}">Detail</a>
           </td>
@@ -247,6 +259,7 @@ function renderTable(rows, counts) {
             ${sortableTh("sat", "SAT")}
             ${sortableTh("beelingua", "BEELINGUA")}
             ${sortableTh("sertifikasi", "SERTIFIKASI")}
+            ${sortableTh("risk", "ESTIMASI RISIKO")}
             <th></th>
           </tr>
         </thead>
