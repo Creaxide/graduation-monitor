@@ -181,6 +181,44 @@ function countLabel({ aktif, nonaktif }) {
   return `${aktif} mahasiswa aktif · ${nonaktif} nonaktif${kpi}`;
 }
 
+// Chips filter aktif (mode A): diturunkan dari state.filter setiap render,
+// jadi selalu sinkron dengan select, klik kartu KPI, dan perubahan apa pun.
+function activeFilterChips() {
+  const chips = [];
+  if (state.filter.semester) chips.push({ key: "semester", label: `Semester ${state.filter.semester}` });
+  const riskLabels = { danger: "Risiko: Tinggi", warn: "Risiko: Medium", safe: "Risiko: Rendah" };
+  if (state.filter.status) chips.push({ key: "status", label: riskLabels[state.filter.status] || state.filter.status });
+  if (state.filter.active !== "semua")
+    chips.push({ key: "active", label: `Keaktifan: ${state.filter.active === "aktif" ? "Aktif" : "Nonaktif"}` });
+  if (state.filter.kpi) chips.push({ key: "kpi", label: kpiFilterLabel().replace(/^ · /, "") });
+  return chips;
+}
+
+function clearFilter(key) {
+  if (key === "semester") { state.filter.semester = ""; el("f-semester").value = ""; }
+  if (key === "status") { state.filter.status = ""; el("f-status").value = ""; }
+  if (key === "active") { state.filter.active = "semua"; el("f-active").value = "semua"; }
+  if (key === "kpi") state.filter.kpi = "";
+  render();
+}
+
+function syncActiveFilterChips() {
+  const host = el("active-filters");
+  if (!host) return;
+  const chips = activeFilterChips();
+  host.hidden = chips.length === 0;
+  host.innerHTML =
+    chips
+      .map(
+        (c) =>
+          `<span class="cmd-chip">${escapeHtml(c.label)}<button type="button" data-clear-filter="${c.key}" aria-label="Hapus filter ${escapeHtml(c.label)}">&times;</button></span>`
+      )
+      .join("") +
+    (chips.length
+      ? `<button type="button" class="cmd-reset" data-clear-filter="all">Reset semua</button>`
+      : "");
+}
+
 function sortableTh(key, label, extra = "") {
   const on = state.sort.key === key;
   const arrow = on ? (state.sort.dir === "asc" ? "▲" : "▼") : "↕";
@@ -228,8 +266,8 @@ function renderTable(rows, counts) {
       return `
         <tr data-id="${s.id}" class="${active ? "" : "is-inactive"}${checked ? " is-selected" : ""}">
           ${checkCell}
-          <td class="nim" data-label="NIM">${escapeHtml(s.nim)}</td>
-          <td class="cell-name" style="font-weight:700">${escapeHtml(s.name)}${offBadge}${lateBadge}${reasonCell}</td>
+          <td class="nim" data-label="NIM"><a class="cell-link" href="student.html?id=${s.id}">${escapeHtml(s.nim)}</a></td>
+          <td class="cell-name" style="font-weight:700"><a class="cell-link" href="student.html?id=${s.id}">${escapeHtml(s.name)}</a>${offBadge}${lateBadge}${reasonCell}</td>
           <td class="sem" data-label="Semester">${s.current_semester}</td>
           <td data-label="SKS">${renderFigmaBadge(catStatus(r, "sks"))}</td>
           <td data-label="Comserv">${renderFigmaBadge(catStatus(r, "comserv"))}</td>
@@ -316,18 +354,20 @@ function wireTable(host) {
 
   host.querySelectorAll("tbody tr").forEach((tr) => {
     tr.addEventListener("click", (e) => {
-      if (e.target.closest("a, button, input, label, select")) return;
       if (suppressNextClick) {
         suppressNextClick = false;
         return;
       }
-      // Setelah ada pilihan, ketuk kartu lain berarti menambah/menghapus
-      // pilihan, bukan membuka detail.
+      // Setelah ada pilihan (HP), ketuk kartu lain berarti
+      // menambah/menghapus pilihan, bukan membuka detail — batalkan
+      // navigasi link nama/NIM/Detail untuk ketukan itu.
       if (isMobileView() && state.selected.size > 0) {
+        e.preventDefault();
         applySelection(tr.dataset.id, !state.selected.has(tr.dataset.id));
         return;
       }
-      window.location.href = `student.html?id=${tr.dataset.id}`;
+      // Di luar itu, klik baris tidak membuka detail: hanya nama, NIM,
+      // dan tombol Detail (anchor asli, ditangani browser) yang bisa.
     });
     wireLongPress(tr);
   });
@@ -631,6 +671,7 @@ function render() {
   });
   renderTable(rows, { aktif, nonaktif });
   syncKpiCards();
+  syncActiveFilterChips();
 }
 
 async function loadAllStudents(students, requirements) {
@@ -652,6 +693,21 @@ function populateSemesterFilter() {
 }
 
 function wireFilters() {
+  el("active-filters")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-clear-filter]");
+    if (!btn) return;
+    if (btn.dataset.clearFilter === "all") {
+      ["semester", "status", "active", "kpi"].forEach((k) => {
+        if (k === "semester") { state.filter.semester = ""; el("f-semester").value = ""; }
+        if (k === "status") { state.filter.status = ""; el("f-status").value = ""; }
+        if (k === "active") { state.filter.active = "semua"; el("f-active").value = "semua"; }
+        if (k === "kpi") state.filter.kpi = "";
+      });
+      render();
+    } else {
+      clearFilter(btn.dataset.clearFilter);
+    }
+  });
   el("q").addEventListener("input", debounce((e) => { state.filter.q = e.target.value; render(); }, 200));
   el("f-semester").addEventListener("change", (e) => { state.filter.semester = e.target.value; render(); });
   el("f-status").addEventListener("change", (e) => { state.filter.status = e.target.value; render(); });

@@ -561,6 +561,36 @@ input:focus, select:focus, textarea:focus {
 .search input { padding-left: 36px; }
 .search::before { content: "⌕"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--input-placeholder); }
 
+/* Mode A (command bar, desktop): satu baris, search fleksibel, select rapat.
+   Override min-width inline di dashboard.html hanya pada layar lebar;
+   di bawah 1181px & mobile, aturan toolbar lama tetap berlaku. */
+@media (min-width: 1181px) {
+  .toolbar--cmd { flex-wrap: nowrap; align-items: center; }
+  .toolbar--cmd .field.search { flex: 1 1 auto; min-width: 240px !important; }
+  .toolbar--cmd .field:has(#f-semester),
+  .toolbar--cmd .field:has(#f-status) { flex: 0 1 165px; min-width: 0 !important; }
+  .toolbar--cmd .field:has(#f-active) { flex: 0 1 175px; min-width: 0 !important; }
+  .toolbar--cmd .field:has(#f-sort) { flex: 0 1 215px; min-width: 0 !important; }
+}
+/* Chips filter aktif (mode A): tampil hanya saat ada filter terpasang. */
+.cmd-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.cmd-filter-row[hidden] { display: none; }
+.cmd-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--input-bg); color: var(--input-text);
+  border: 1.5px solid var(--input-border); border-radius: 999px;
+  padding: 4px 6px 4px 12px; font-size: 12px; font-weight: 600;
+}
+.cmd-chip button {
+  background: none; border: 0; cursor: pointer; color: inherit;
+  font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 999px;
+}
+.cmd-chip button:hover { background: var(--input-border); }
+.cmd-reset {
+  background: none; border: 0; cursor: pointer; padding: 4px 2px;
+  color: var(--on-card); font-size: 12px; font-weight: 700; text-decoration: underline;
+}
+
 /* Alerts */
 .alert {
   padding: 12px 15px; border-radius: 10px;
@@ -1001,11 +1031,15 @@ table.data tbody td.sem { text-align: center; }
   table.data.table-cards tbody,
   table.data.table-cards tr,
   table.data.table-cards td { display: block; }
+  /* Ruang untuk centang pojok (A2) yang menimpa sudut kartu: wrap tak
+     boleh memotongnya, dan jarak antar-kartu harus menampung centang
+     kartu di bawahnya. */
+  .table-wrap:has(> table.table-cards) { overflow: visible; padding: 16px; }
   table.data.table-cards tbody tr {
     position: relative;
     display: flex;
     flex-direction: column;
-    margin: 0 0 10px;
+    margin: 0 0 16px;
     padding: 13px 14px 12px;
     border: 1.5px solid var(--card-border);
     border-radius: 12px;
@@ -1074,23 +1108,24 @@ table.data tbody td.sem { text-align: center; }
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
-  /* Penanda pilihan: hanya muncul saat kartu dipilih lewat tahanan. */
+  /* Penanda pilihan (A2): centang flush di sudut kanan atas kartu,
+     setengah keluar kartu, hanya muncul saat kartu dipilih lewat tahanan. */
   table.data.table-cards tbody tr.is-selected::after {
     content: "✓";
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: -12px;
+    right: -12px;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    background: #ffffff;
-    color: #0b7fb8;
-    font-size: 14px;
+    background: var(--primary-bg);
+    color: #ffffff;
+    font-size: 15px;
     font-weight: 900;
     line-height: 1;
-    box-shadow: 0 1px 4px rgba(15, 31, 46, 0.35);
+    box-shadow: 0 0 0 3px var(--card-bg), 0 2px 8px rgba(0, 0, 0, 0.35);
   }
   table.data.table-cards tbody td.cell-action {
     display: block;
@@ -1182,6 +1217,11 @@ table.data input[type="checkbox"] {
   cursor: pointer; vertical-align: middle;
 }
 table.data tbody tr.is-selected td { background: rgba(255, 255, 255, 0.12); }
+
+/* Link nama/NIM ke detail: satu-satunya jalan klik selain tombol Detail. */
+table.data tbody td .cell-link { color: inherit; text-decoration: none; cursor: pointer; }
+table.data tbody td .cell-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+table.data tbody td .cell-link:focus-visible { outline: 2px dashed var(--focus-ring, #7aa7f5); outline-offset: 3px; }
 
 /* Mahasiswa nonaktif: tetap terlihat, diredupkan, dan selalu di baris bawah. */
 table.data tbody tr.is-inactive td,
@@ -1316,7 +1356,6 @@ table.data tbody td .cell-reason.muted { opacity: 0.65; font-style: italic; }
   table.data.table-cards tbody td.cell-name { padding-right: 84px; }
   table.data.table-cards tbody td.nim { padding-right: 84px; }
   table.data.table-cards tbody td.check-cell { top: 42px; }
-  table.data.table-cards tbody tr.is-selected::after { top: 42px; }
 }
 
 /* Layar menengah: tabel tidak boleh keluar dari kartu; kecilkan badge dan beri scroll sebagai cadangan. */

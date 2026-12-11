@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=late-3" />
+  <link rel="stylesheet" href="css/styles.css?v=cmd-a6" />
   <script>
     /* Terapkan tema sebelum render supaya tidak ada kedipan (flash of unstyled theme) */
     (function () {
@@ -75,7 +75,7 @@
     </section>
 
     <section class="blue-shell mb-24">
-      <div class="toolbar">
+      <div class="toolbar toolbar--cmd">
         <div class="field search" style="min-width:300px; flex:1">
           <input type="text" id="q" placeholder="Cari nama atau NIM..." />
         </div>
@@ -111,6 +111,7 @@
           </select>
         </div>
       </div>
+      <div class="cmd-filter-row" id="active-filters" hidden></div>
       <div class="count-row">
         <div class="small" id="count-label">0 mahasiswa bimbingan ditemukan</div>
       </div>
@@ -126,7 +127,7 @@
 
     <div class="flex center gap-8 mt-24" style="justify-content:center; color: var(--text-muted); font-size: 12px; font-weight: 500;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-      <span>Klik baris mahasiswa untuk melihat detail. Di ponsel, tahan kartu mahasiswa untuk memilih beberapa sekaligus, lalu ketuk kartu lain untuk menambah atau menghapus pilihan.</span>
+      <span>Klik nama, NIM, atau tombol Detail mahasiswa untuk melihat detail. Di ponsel, tahan kartu mahasiswa untuk memilih beberapa sekaligus, lalu ketuk kartu lain untuk menambah atau menghapus pilihan.</span>
     </div>
   </div>
 
@@ -160,6 +161,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/dashboard.js?v=late-3"></script>
+  <script type="module" src="js/dashboard.js?v=cmd-a4"></script>
 </body>
 </html>
